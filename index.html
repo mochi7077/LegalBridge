@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>LegalBridge 法律橋 - 抽卡找律師</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root {
+      --bg: #040715;
+      --bg-soft: #0b1024;
+      --accent: #f3d26b;
+      --accent-soft: rgba(243, 210, 107, .2);
+      --accent-strong: #ffedb0;
+      --text-main: #f7f7ff;
+      --text-sub: #a9b0d8;
+      --danger: #ff6b81;
+      --card-radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, #1a2a6c 0, transparent 60%),
+        radial-gradient(circle at 100% 100%, #b21f1f 0, transparent 60%),
+        radial-gradient(circle at 50% 0%, #fdbb2d 0, transparent 55%),
+        var(--bg);
+      color: var(--text-main);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.03),
+          rgba(255, 255, 255, 0.01)
+        ),
+        rgba(7, 11, 36, 0.95);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.02);
+      padding: 24px 28px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-shell::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background-image: radial-gradient(circle at 10% 20%, rgba(243, 210, 107, 0.14), transparent 65%),
+                        radial-gradient(circle at 90% 80%, rgba(77, 118, 255, 0.18), transparent 60%);
+      opacity: 0.7;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .app-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    header.app-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      margin-bottom: 20px;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 30% 0, #fff9e2 0, #f3d26b 35%, #9f7b30 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a1203;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.18),
+        0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .logo-text-main {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .logo-text-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    /* ========== FORM / STEPS ========== */
+
+    .wizard {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .step-pill-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--text-sub);
+      background: rgba(8, 13, 38, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-pill.active {
+      color: #130f02;
+      background: linear-gradient(135deg, #ffeaa0, #f3d26b);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .step-pill span.index {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .step-pill.active span.index {
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    .step {
+      display: none;
+      gap: 18px;
+      padding: 18px 18px 20px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.06), transparent 55%),
+        rgba(9, 13, 40, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      animation: fadeInStep 400ms ease-out;
+    }
+
+    .step.active {
+      display: grid;
+    }
+
+    @keyframes fadeInStep {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 16px;
+    }
+
+    @media (max-width: 768px) {
+      .step-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .field label {
+      color: var(--text-sub);
+    }
+
+    .field.required label::after {
+      content: "＊";
+      color: var(--accent-strong);
+      margin-left: 2px;
+    }
+
+    .field select {
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(5, 9, 32, 0.9);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s;
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+        linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(243, 210, 107, 0.65);
+      background-color: rgba(7, 11, 40, 0.98);
+    }
+
+    .field select.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 1px rgba(255, 107, 129, 0.7);
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-sub);
+      opacity: 0.8;
+    }
+
+    .step-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 999px;
+      font-size: 13px;
+      padding: 8px 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease,
+        opacity 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-image: linear-gradient(135deg, #ffeaa0, #f3d26b);
+      color: #1b1303;
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-primary:hover {
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(255, 255, 255, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(10, 15, 44, 0.92);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(18, 24, 66, 0.98);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent-strong);
+      border: 1px dashed rgba(243, 210, 107, 0.75);
+      padding-inline: 13px;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .btn-ghost:hover {
+      opacity: 1;
+      background: rgba(243, 210, 107, 0.08);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* ========== 律師偏好面板 ========== */
+
+    .preferences-panel {
+      margin-top: 14px;
+      border-radius: 16px;
+      border: 1px dashed rgba(243, 210, 107, 0.4);
+      background: radial-gradient(circle at 0 0, rgba(243, 210, 107, 0.18), transparent 70%),
+        rgba(8, 12, 33, 0.95);
+      padding: 10px 12px 12px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 260ms ease, opacity 260ms ease;
+      opacity: 0;
+    }
+
+    .preferences-panel.open {
+      max-height: 520px;
+      opacity: 1;
+    }
+
+    .preferences-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .preferences-title {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+    }
+
+    .preferences-tag {
+      font-size: 11px;
+      color: var(--text-sub);
+      opacity: 0.9;
+    }
+
+    /* ========== 抽卡畫面 ========== */
+
+    .gacha-screen {
+      display: none;
+      text-align: center;
+      padding: 10px 4px 0;
+    }
+
+    .gacha-screen.active {
+      display: block;
+      animation: fadeInGacha 500ms ease-out;
+    }
+
+    @keyframes fadeInGacha {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .gacha-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .gacha-subtitle {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .gacha-stage {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      height: 320px;
+      margin: 0 auto 12px;
+      border-radius: 26px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.25), transparent 70%),
+        radial-gradient(circle at 10% 110%, rgba(111, 210, 255, 0.16), transparent 70%),
+        radial-gradient(circle at 90% 110%, rgba(243, 210, 107, 0.22), transparent 65%),
+        linear-gradient(135deg, #050814, #020310);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+      perspective: 1400px;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 18px;
+      padding: 32px 40px;
+      scroll-behavior: smooth;
+    }
+
+    .gacha-stage::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .gacha-stage::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 999px;
+    }
+
+    .gacha-stage::-webkit-scrollbar-thumb {
+      background: rgba(243, 210, 107, 0.7);
+      border-radius: 999px;
+    }
+
+    .light-ring {
+      position: absolute;
+      inset: auto 15% -42%;
+      height: 160px;
+      background: radial-gradient(ellipse at 50% 0, rgba(243, 210, 107, 0.65), transparent 65%);
+      filter: blur(4px);
+      opacity: 0.9;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      animation: pulseRing 3.6s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes pulseRing {
+      from { opacity: 0.65; transform: scaleX(0.95); }
+      to   { opacity: 1; transform: scaleX(1.05); }
+    }
+
+    .sparkles {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.26) 0, transparent 55%),
+        radial-gradient(circle at 80% 60%, rgba(243, 210, 107, 0.28) 0, transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0.35;
+      pointer-events: none;
+      animation: sparkleMove 12s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes sparkleMove {
+      0%   { transform: translate3d(0, 0, 0); }
+      50%  { transform: translate3d(-10px, -8px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    .gacha-card {
+      position: relative;
+      flex: 0 0 150px;
+      width: 150px;
+      height: 230px;
+      transform-style: preserve-3d;
+      opacity: 0;
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    .gacha-card .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      border-radius: var(--card-radius);
+      transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.9);
+    }
+
+    .gacha-card.enter {
+      animation: cardFlyIn 0.8s ease-out forwards,
+        cardFloat 5s ease-in-out infinite alternate 1s;
+    }
+
+    @keyframes cardFlyIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-130px) scale(0.15) rotateY(40deg)
+          rotateZ(-8deg);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotateY(0deg) rotateZ(0deg);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes cardFloat {
+      from { transform: translateY(0) scale(1) rotateY(0deg); }
+      to   { transform: translateY(-16px) scale(1.02) rotateY(6deg); }
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--card-radius);
+      backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .card-back {
+      background:
+        radial-gradient(circle at 20% 0, rgba(255, 255, 255, 0.28), transparent 70%),
+        radial-gradient(circle at 80% 100%, rgba(243, 210, 107, 0.36), transparent 60%),
+        linear-gradient(150deg, #111a3b, #472771);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: #fff3c5;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow:
+        0 0 30px rgba(255, 255, 255, 0.2),
+        inset 0 0 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .card-back-symbol {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+    }
+
+    .card-front {
+      background: linear-gradient(160deg, #101529, #17182e);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-front-header {
+      padding: 10px 10px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: radial-gradient(circle at 0 0, rgba(243, 210, 107, 0.26), transparent 70%);
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.9),
+        0 10px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    .avatar-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #ffeaa0;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .lawyer-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .lawyer-tagline {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .card-front-body {
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-sub);
+      flex: 1;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 210, 107, 0.65);
+      color: var(--accent-strong);
+      font-size: 10px;
+      background: rgba(243, 210, 107, 0.06);
+    }
+
+    .rate {
+      font-size: 12px;
+      color: var(--accent-strong);
+      font-weight: 600;
+    }
+
+    .card-front-footer {
+      padding: 8px 10px 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .cta-more {
+      font-size: 11px;
+      color: var(--accent-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cta-more span { font-size: 13px; }
+
+    .badge {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(29, 185, 84, 0.12);
+      border: 1px solid rgba(29, 185, 84, 0.8);
+      color: #aef3c7;
+    }
+
+    .gacha-card.revealed .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .gacha-card:hover .card-inner {
+      transform: translateY(-4px) rotateY(182deg);
+    }
+
+    .gacha-footer {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    /* ========== 卡片放大動畫容器 ========== */
+
+    #cardFocusLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    .focus-card {
+      position: absolute;
+      width: 150px;
+      height: 230px;
+      transform-origin: center center;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .focus-card .card-inner {
+      transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    /* ========== 詳細資料 MODAL ========== */
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 3, 10, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal.active {
+      display: flex;
+      animation: fadeInModal 200ms ease-out;
+    }
+
+    @keyframes fadeInModal {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-card {
+      width: min(540px, 96vw);
+      max-height: 80vh;
+      background: radial-gradient(circle at 0 0, rgba(243, 210, 107, 0.18), transparent 70%),
+        #050618;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.9);
+      padding: 18px 18px 16px;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .modal-body {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 12px;
+      font-size: 13px;
+      padding-top: 4px;
+    }
+
+    .modal-avatar {
+      width: 100%;
+      height: 120px;
+      border-radius: 18px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 2px rgba(255, 255, 255, 0.85),
+        0 16px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-avatar::after {
+      content: "LAW";
+      position: absolute;
+      inset: auto 10px 8px;
+      font-size: 10px;
+      letter-spacing: 0.27em;
+      text-transform: uppercase;
+      color: rgba(6, 5, 2, 0.78);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .modal-info-row { margin-bottom: 4px; }
+
+    .modal-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .modal-value {
+      font-size: 13px;
+    }
+
+    .modal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .modal-footer {
+      margin-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal-footer .btn-primary {
+      padding-inline: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+      .modal-avatar {
+        max-width: 180px;
+        margin-inline: auto;
+        width: 70%;
+      }
+    }
+
+    /* ====== 送出媒合意願提示 ====== */
+    .match-toast {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -40%) scale(0.8);
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: rgba(5, 8, 24, 0.96);
+      border: 1px solid rgba(243, 210, 107, 0.85);
+      color: var(--accent-strong);
+      font-size: 13px;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .match-toast-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 210, 107, 0.96);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .match-toast.show {
+      animation: toastPop 900ms ease-out forwards;
+    }
+
+    @keyframes toastPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -40%) scale(0.8);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      80% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -60%) scale(0.9);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="app-inner">
+      <header class="app-header">
+        <div class="logo">
+          <div class="logo-mark">L</div>
+          <div>
+            <div class="logo-text-main">LegalBridge 法律橋</div>
+            <div class="logo-text-sub">為追求更好的您，找到更好的律師。</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ======== STEP WIZARD ======== -->
+      <section id="wizard" class="wizard">
+        <div class="step-indicator">
+          <div class="step-pill-group">
+            <div class="step-pill active" data-step-pill="1">
+              <span class="index">1</span> 基本案件資訊
+            </div>
+            <div class="step-pill" data-step-pill="2">
+              <span class="index">2</span> 服務與費用偏好
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 1 -->
+        <div class="step active" data-step="1">
+          <div class="step-grid">
+            <div class="field required">
+              <label for="budget">預算範圍（每小時）</label>
+              <select id="budget">
+                <option value="">請選擇</option>
+                <option value="1500">1,500 元以下</option>
+                <option value="2000">1,500–2,000 元</option>
+                <option value="3000">2,000–3,000 元</option>
+                <option value="5000">3,000–5,000 元</option>
+                <option value="more">5,000 元以上（可議）</option>
+              </select>
+            </div>
+
+            <div class="field required">
+              <label for="region">地區</label>
+              <select id="region">
+                <option value="">請選擇</option>
+                <option value="taipei">台北 / 新北</option>
+                <option value="taichung">台中 / 中部</option>
+                <option value="tainan">台南</option>
+                <option value="kaohsiung">高雄 / 南部</option>
+                <option value="east">東部 / 離島</option>
+                <option value="online">不限（可線上視訊）</option>
+              </select>
+            </div>
+
+            <div class="field required">
+              <label for="caseType">案件類型</label>
+              <select id="caseType">
+                <option value="">請選擇</option>
+                <option value="divorce">離婚相關 / 家庭</option>
+                <option value="criminal">竊盜 / 詐欺 / 刑事案件</option>
+                <option value="traffic">車禍 / 酒駕</option>
+                <option value="inherit">繼承 / 遺產</option>
+                <option value="labor">勞資糾紛</option>
+                <option value="medical">醫療糾紛</option>
+                <option value="contract">金錢給付 / 損害賠償</option>
+                <option value="ip">專利 / 商標 / 著作 / 營業秘密</option>
+                <option value="property">土地 / 房屋 / 不動產</option>
+                <option value="sexual">性侵 / 性騷擾 / 妨害風化</option>
+                <option value="others">其他 / 不確定</option>
+              </select>
+            </div>
+
+            <div class="field required">
+              <label for="urgency">緊急度</label>
+              <select id="urgency">
+                <option value="">請選擇</option>
+                <option value="urgent">急（3 日內需處理）</option>
+                <option value="normal">一般（2 週內）</option>
+                <option value="relaxed">可等待（時間較彈性）</option>
+              </select>
+            </div>
+
+            <div class="field required">
+              <label for="stage">案件目前階段</label>
+              <select id="stage">
+                <option value="">請選擇</option>
+                <option value="consult">尚未行動，想先諮詢</option>
+                <option value="demand-letter">已收到對方律師函</option>
+                <option value="lawsuit">已提出或收到訴狀</option>
+                <option value="court-notice">已收到法院開庭通知</option>
+                <option value="in-trial">法院審理中</option>
+                <option value="appeal">判決已出，考慮上訴</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="notes">其他補充（可略）</label>
+              <select id="notes">
+                <option value="">不特別說明</option>
+                <option value="confidential">案件涉及高度隱私，希望低調處理</option>
+                <option value="company">案件與公司或商業合作有關</option>
+                <option value="family">案件牽涉家人關係，需多溝通</option>
+              </select>
+              <div class="field-hint">實際文字說明可在媒合完成後再補充即可。</div>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button id="nextStep1" class="btn btn-primary">
+              下一步：服務與費用
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="step" data-step="2">
+          <div class="step-grid">
+            <div class="field required">
+              <label for="serviceType">希望律師提供的服務</label>
+              <select id="serviceType">
+                <option value="">請選擇</option>
+                <option value="consult">純諮詢</option>
+                <option value="letter">撰寫律師函 / 答辯狀</option>
+                <option value="contract">審閱 / 擬定合約</option>
+                <option value="lawsuit">起訴 / 答辯</option>
+                <option value="court">出庭代理</option>
+                <option value="settlement">和解協商</option>
+                <option value="counsel">企業常年法律顧問</option>
+              </select>
+            </div>
+
+            <div class="field required">
+              <label for="feeType">能接受的收費方式</label>
+              <select id="feeType">
+                <option value="">請選擇</option>
+                <option value="fixed">固定費用制</option>
+                <option value="hourly">計時費（hourly rate）</option>
+                <option value="contingent">風險代理（例如勝訴抽成）</option>
+                <option value="mix">可與律師協商混合模式</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="payPref">付款方式偏好</label>
+              <select id="payPref">
+                <option value="">不特別限制</option>
+                <option value="once">一次付清</option>
+                <option value="installment">可分期付款更佳</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="invoice">是否需要發票 / 收據</label>
+              <select id="invoice">
+                <option value="">尚未確定</option>
+                <option value="need">需要開立發票或收據</option>
+                <option value="noneed">不需要</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 律師偏好（可展開） -->
+          <div class="preferences-panel" id="preferencesPanel">
+            <div class="preferences-header">
+              <div>
+                <div class="preferences-title">律師屬性偏好（選填）</div>
+                <div class="preferences-tag">若不設定，預設皆為「不指定」。</div>
+              </div>
+            </div>
+            <div class="step-grid">
+              <div class="field">
+                <label for="prefGender">律師性別</label>
+                <select id="prefGender">
+                  <option value="">不指定</option>
+                  <option value="male">男律師</option>
+                  <option value="female">女律師</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="prefYears">年資</label>
+                <select id="prefYears">
+                  <option value="">不指定</option>
+                  <option value="1-3">1–3 年</option>
+                  <option value="3-7">3–7 年</option>
+                  <option value="7-15">7–15 年</option>
+                  <option value="15+">15 年以上</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="prefStyle">律師溝通風格</label>
+                <select id="prefStyle">
+                  <option value="">不指定</option>
+                  <option value="assertive">強勢、主動幫你衝的</option>
+                  <option value="calm">穩重、冷靜分析</option>
+                  <option value="warm">溫和、有耐心、願意解釋</option>
+                  <option value="responsive">勤於聯繫、快速回覆</option>
+                  <option value="high-touch">願意高頻率溝通</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="prefLang">語言需求</label>
+                <select id="prefLang">
+                  <option value="">以中文為主即可</option>
+                  <option value="eng">需可流利使用英文</option>
+                  <option value="jp">需可使用日文</option>
+                  <option value="dialect">客語 / 台語佳</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button id="backStep1" class="btn btn-secondary">上一步</button>
+            <button id="togglePref" class="btn btn-ghost" type="button">
+              律師偏好（選填）
+            </button>
+            <button id="submitWizard" class="btn btn-primary" type="button">
+              確定並開始抽卡
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== GACHA ======== -->
+      <section id="gachaScreen" class="gacha-screen">
+        <div class="gacha-title">已為您召喚 5 張律師卡</div>
+        <div class="gacha-subtitle">
+          點選任一卡片可查看完整資料
+        </div>
+
+        <div class="gacha-stage" id="gachaStage">
+          <div class="light-ring"></div>
+          <div class="sparkles"></div>
+        </div>
+
+        <div class="gacha-footer">
+          <button id="restart" class="btn btn-secondary">重新填寫需求</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ======== 詳細資料 MODAL ======== -->
+  <div class="modal" id="lawyerModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">
+            <span id="modalName">律師姓名</span>
+            <span class="badge" id="modalYears"></span>
+          </div>
+          <div class="modal-sub" id="modalTitle"></div>
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="關閉">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-avatar" id="modalAvatar"></div>
+        <div>
+          <div class="modal-info-row">
+            <div class="modal-label">主要領域</div>
+            <div class="modal-value" id="modalAreas"></div>
+          </div>
+          <div class="modal-info-row">
+            <div class="modal-label">學經歷簡介</div>
+            <div class="modal-value" id="modalBio"></div>
+          </div>
+          <div class="modal-info-row">
+            <div class="modal-label">收費說明</div>
+            <div class="modal-value" id="modalRate"></div>
+          </div>
+          <div class="modal-info-row">
+            <div class="modal-label">服務特色</div>
+            <div class="modal-tags" id="modalTags"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="modalAction">
+          送出媒合意願
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡片放大動畫層 -->
+  <div id="cardFocusLayer"></div>
+
+  <!-- 送出媒合意願提示 -->
+  <div class="match-toast" id="matchToast">
+    <div class="match-toast-icon">✓</div>
+    <div>已將您的需求傳送給律師，請稍候律師回覆。</div>
+  </div>
+
+  <script>
+    // ======== 假資料：律師卡池（含照片） ========
+    const LAWYER_POOL = [
+      {
+        id: 1,
+        name: "林庭安",
+        initials: "TA",
+        photo: "001.jpg",
+        title: "家事與遺產爭議專業律師",
+        shortLine: "擅長離婚協議、監護權與遺產分配協商。",
+        rate: "諮詢每小時 2,000 元起",
+        tags: ["家事案件", "遺產 / 繼承", "協商優先"],
+        badge: "7–10 年執業",
+        areas: "離婚、監護權、家暴保護令、遺囑與遺產分割",
+        bio: "國立大學法律系畢，曾任地方法院書記官及大型律師事務所家事組成員，處理超過 300 件家事與繼承案件，強調情緒安穩與風險評估。",
+        rateDetail: "首次諮詢每小時 2,000 元；後續家事訴訟視爭點複雜度，通常介於 6–12 萬元，可分期支付。",
+        featureTags: ["穩重分析", "善於與家人協調", "文件條列清楚"]
+      },
+      {
+        id: 2,
+        name: "周柏任",
+        initials: "BR",
+        photo: "002.jpg",
+        title: "刑事辯護與車禍酒駕專精",
+        shortLine: "處理過多起酒駕與詐欺刑案，熟悉偵查流程。",
+        rate: "諮詢每小時 2,500 元起",
+        tags: ["刑事辯護", "酒駕", "警局 / 地檢署陪同"],
+        badge: "5–7 年執業",
+        areas: "竊盜、詐欺、侵占、酒駕、傷害等刑事案件",
+        bio: "曾任檢察官助理，熟悉偵查與起訴策略，能協助當事人於偵查階段即掌握優勢。",
+        rateDetail: "偵查階段固定費用約 4–8 萬元，視開庭次數調整；可搭配計時費用諮詢。",
+        featureTags: ["強勢主動", "熟悉刑事實務", "重視權利保障"]
+      },
+      {
+        id: 3,
+        name: "張芷萱",
+        initials: "ZX",
+        photo: "003.jpg",
+        title: "商務合約與公司治理律師",
+        shortLine: "協助新創與中小企業建立合約與股權架構。",
+        rate: "諮詢每小時 3,500 元起",
+        tags: ["商務合約", "股權設計", "企業顧問"],
+        badge: "10+ 年執業",
+        areas: "商務合約、股權與投資、勞動爭議、董事會運作",
+        bio: "曾任上市公司法務主管與外商事務所律師，熟悉跨境投資與科技業實務。",
+        rateDetail: "單次合約審閱約 1.5–3 萬元；企業常年顧問每月 2–6 萬元不等。",
+        featureTags: ["穩健嚴謹", "善於解釋風險", "適合企業 / 創業者"]
+      },
+      {
+        id: 4,
+        name: "黃聿珊",
+        initials: "YS",
+        photo: "004.jpg",
+        title: "智慧財產權與著作權爭議",
+        shortLine: "專注商標、著作與營業秘密保護。",
+        rate: "諮詢每小時 2,800 元起",
+        tags: ["商標 / 著作", "授權契約", "網路侵權"],
+        badge: "5–8 年執業",
+        areas: "商標申請、侵權訴訟、授權合約、網路內容下架",
+        bio: "長期協助設計師、創作者與內容平台，擅長以合約設計降低未來紛爭。",
+        rateDetail: "商標註冊採固定費用；侵權訴訟可議定部分風險代理。",
+        featureTags: ["細心耐心", "擅長文件寫作", "善於溝通創作者需求"]
+      },
+      {
+        id: 5,
+        name: "陳彥廷",
+        initials: "YT",
+        photo: "005.jpg",
+        title: "勞資糾紛與公司內部調查",
+        shortLine: "處理不當解僱、職場霸凌、加班費等爭議。",
+        rate: "諮詢每小時 2,200 元起",
+        tags: ["勞資爭議", "不當解僱", "企業內部調查"],
+        badge: "4–6 年執業",
+        areas: "勞動契約、工資與加班費、職場歧視與性平事件",
+        bio: "曾任工會法律顧問，也協助多家企業建立勞動法遵循制度，能從雙方角度分析談判空間。",
+        rateDetail: "勞資協商案件通常 3–8 萬元，可視案件分期。",
+        featureTags: ["溫和溝通", "善長協商", "回覆速度快"]
+      },
+      {
+        id: 6,
+        name: "蘇怡捷",
+        initials: "YJ",
+        photo: "005.jpg",
+        title: "醫療糾紛與醫病溝通專業律師",
+        shortLine: "有護理背景，能翻譯醫療專有名詞。",
+        rate: "諮詢每小時 3,000 元起",
+        tags: ["醫療疏失", "病歷調閱", "調解會陪同"],
+        badge: "7–9 年執業",
+        areas: "醫療糾紛、醫病調解、醫院內規與醫療責任",
+        bio: "護理系出身轉讀法律，對醫療現場運作與醫護壓力熟悉，擅長以調解降低雙方衝突。",
+        rateDetail: "初步評估階段以計時收費，進入訴訟再訂定固定費用。",
+        featureTags: ["高度同理心", "擅長說明醫療風險", "陪伴式溝通"]
+      }
+    ];
+
+    // ======== 表單導覽 ========
+    const stepEls = document.querySelectorAll(".step");
+    const stepPills = document.querySelectorAll("[data-step-pill]");
+    const wizardEl = document.getElementById("wizard");
+    const gachaScreenEl = document.getElementById("gachaScreen");
+    const gachaStageEl = document.getElementById("gachaStage");
+    const prefsPanel = document.getElementById("preferencesPanel");
+    const focusLayer = document.getElementById("cardFocusLayer");
+    const toastEl = document.getElementById("matchToast");
+    let isCardFocusAnimating = false;
+
+    function goToStep(step) {
+      stepEls.forEach((s) => {
+        s.classList.toggle("active", s.dataset.step === String(step));
+      });
+      stepPills.forEach((p) => {
+        p.classList.toggle("active", p.dataset.stepPill === String(step));
+      });
+    }
+
+    function validateStep1() {
+      const requiredIds = ["budget", "region", "caseType", "urgency", "stage"];
+      let ok = true;
+      requiredIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el.value) {
+          el.classList.add("error");
+          ok = false;
+        } else {
+          el.classList.remove("error");
+        }
+      });
+      return ok;
+    }
+
+    function validateStep2() {
+      const requiredIds = ["serviceType", "feeType"];
+      let ok = true;
+      requiredIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el.value) {
+          el.classList.add("error");
+          ok = false;
+        } else {
+          el.classList.remove("error");
+        }
+      });
+      return ok;
+    }
+
+    document.getElementById("nextStep1").addEventListener("click", () => {
+      if (!validateStep1()) return;
+      goToStep(2);
+    });
+
+    document.getElementById("backStep1").addEventListener("click", () => {
+      goToStep(1);
+    });
+
+    document.getElementById("togglePref").addEventListener("click", () => {
+      prefsPanel.classList.toggle("open");
+    });
+
+    // ======== 抽卡流程 ========
+    document.getElementById("submitWizard").addEventListener("click", () => {
+      if (!validateStep2()) return;
+
+      wizardEl.style.display = "flex";
+      wizardEl.style.display = "none";
+      gachaScreenEl.classList.add("active");
+
+      startGacha();
+    });
+
+    document.getElementById("restart").addEventListener("click", () => {
+      wizardEl.style.display = "flex";
+      gachaScreenEl.classList.remove("active");
+      gachaStageEl.innerHTML = '<div class="light-ring"></div><div class="sparkles"></div>';
+      goToStep(1);
+      document.querySelectorAll("select").forEach((sel) => {
+        sel.classList.remove("error");
+      });
+    });
+
+    function drawFiveLawyers() {
+      const pool = [...LAWYER_POOL];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 5);
+    }
+
+    function startGacha() {
+      const chosen = drawFiveLawyers();
+      const createdCards = [];
+      const enterDuration = 800;
+      const enterStagger = 120;
+
+      chosen.forEach((lawyer, index) => {
+        const card = document.createElement("div");
+        card.className = "gacha-card";
+
+        card.innerHTML = `
+          <div class="card-inner">
+            <div class="card-face card-back">
+              <div class="card-back-symbol">LEX</div>
+            </div>
+            <div class="card-face card-front">
+              <div class="card-front-header">
+                <div class="avatar" style="background-image:url('${lawyer.photo}')">
+                  <div class="avatar-badge">${lawyer.initials}</div>
+                </div>
+                <div>
+                  <div class="lawyer-name">${lawyer.name} 律師</div>
+                  <div class="lawyer-tagline">${lawyer.shortLine}</div>
+                </div>
+              </div>
+              <div class="card-front-body">
+                <div class="rate">${lawyer.rate}</div>
+                <div class="pill-row">
+                  ${lawyer.tags.map((t) => `<span class="pill">${t}</span>`).join("")}
+                </div>
+              </div>
+              <div class="card-front-footer">
+                <div class="badge">${lawyer.badge}</div>
+                <div class="cta-more">查看詳細 <span>›</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener("click", () => {
+          playCardFocusAnimation(card, lawyer);
+        });
+
+        gachaStageEl.appendChild(card);
+        createdCards.push(card);
+
+        setTimeout(() => {
+          card.classList.add("enter");
+        }, index * enterStagger);
+      });
+
+      // 所有卡牌飛進定位後再依序翻面
+      const totalEnterTime =
+        enterDuration + (createdCards.length - 1) * enterStagger;
+
+      createdCards.forEach((card, index) => {
+        setTimeout(() => {
+          card.classList.add("revealed");
+        }, totalEnterTime + 200 + index * 260);
+      });
+    }
+
+    // ======== 卡片放大動畫 + 詳細視窗 ========
+    const modalEl = document.getElementById("lawyerModal");
+    const modalClose = document.getElementById("modalClose");
+
+    function playCardFocusAnimation(cardEl, lawyer) {
+      if (isCardFocusAnimating) return;
+      isCardFocusAnimating = true;
+
+      const rect = cardEl.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      const targetWidth = Math.min(vw * 0.55, 540);   // 目標寬度類似詳細卡片
+      const targetHeight = targetWidth * (230 / 150); // 同原卡比例
+      const scaleX = targetWidth / rect.width;
+      const scaleY = targetHeight / rect.height;
+      const scale = Math.min(scaleX, scaleY);
+
+      const tx = vw / 2 - (rect.left + rect.width / 2);
+      const ty = vh / 2 - (rect.top + rect.height / 2);
+
+      const clone = cardEl.cloneNode(true);
+      clone.classList.add("focus-card");
+      clone.style.left = rect.left + "px";
+      clone.style.top = rect.top + "px";
+
+      const inner = clone.querySelector(".card-inner");
+
+      focusLayer.innerHTML = "";
+      focusLayer.appendChild(clone);
+
+      // 初始狀態：維持目前畫面（已是正面，rotateY ~180deg）
+      clone.style.transform = "translate3d(0,0,0) scale(1)";
+      inner.style.transform = "rotateY(180deg)";
+
+      // 強制 reflow，讓 transition 生效
+      clone.getBoundingClientRect();
+
+      // 終點狀態：移到畫面中間、放大、再多轉一圈
+      clone.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${scale})`;
+      inner.style.transform = "rotateY(360deg)";
+
+      const onEnd = (e) => {
+        if (e.propertyName !== "transform") return;
+        clone.removeEventListener("transitionend", onEnd);
+        focusLayer.innerHTML = "";
+        isCardFocusAnimating = false;
+        openLawyerModal(lawyer);
+      };
+
+      clone.addEventListener("transitionend", onEnd);
+    }
+
+    function openLawyerModal(lawyer) {
+      document.getElementById("modalName").textContent = `${lawyer.name} 律師`;
+      document.getElementById("modalYears").textContent = lawyer.badge;
+      document.getElementById("modalTitle").textContent = lawyer.title;
+      const avatarEl = document.getElementById("modalAvatar");
+      avatarEl.style.backgroundImage = `url('${lawyer.photo}')`;
+      document.getElementById("modalAreas").textContent = lawyer.areas;
+      document.getElementById("modalBio").textContent = lawyer.bio;
+      document.getElementById("modalRate").textContent = lawyer.rateDetail;
+
+      const tagsContainer = document.getElementById("modalTags");
+      tagsContainer.innerHTML = "";
+      lawyer.featureTags.forEach((t) => {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = t;
+        tagsContainer.appendChild(span);
+      });
+
+      modalEl.classList.add("active");
+    }
+
+    function closeModal() {
+      modalEl.classList.remove("active");
+    }
+
+    modalClose.addEventListener("click", closeModal);
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+
+    // ======== 送出媒合意願 ========
+    function showToast() {
+      toastEl.classList.remove("show");
+      void toastEl.offsetWidth; // restart animation
+      toastEl.classList.add("show");
+    }
+
+    document.getElementById("modalAction").addEventListener("click", () => {
+      closeModal();
+      showToast();
+    });
+  </script>
+</body>
+</html>
